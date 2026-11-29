@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<meta name="description" content="Calculadora diaria de calorías y macronutrientes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Mi Nutrición</title>
+<style>
+:root{--navy:#17365d;--blue:#3976bd;--mint:#dff4e8;--bg:#f3f6fb;--ink:#203047;--muted:#66758a;--orange:#ffb45c;--pink:#f7dfe7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);padding-bottom:30px}
+header{background:linear-gradient(135deg,#17365d,#286a9e);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+header h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#e2edf8;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
+input,select,button{font:inherit}input[type=date]{border:1px solid #d5dfeb;border-radius:11px;padding:9px;background:white;color:var(--ink)}
+.card{background:white;border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 4px 16px #19365d0c}
+.card h2{font-size:17px;margin:0 0 12px}.targets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:#f6f9fd;border-radius:13px;padding:11px}.metric .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.metric strong{font-size:21px;display:block;margin:3px 0}
+.track{height:8px;background:#e8edf4;border-radius:9px;overflow:hidden}.fill{height:100%;width:0;background:#45a879;border-radius:9px}
+.meal{border-left:5px solid #79b7e5}.meal:nth-of-type(3){border-color:#f0b45e}.meal:nth-of-type(4){border-color:#83c69c}
+.mealhead{display:flex;justify-content:space-between;align-items:center}.mealhead h2{margin:0}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:7px;margin:12px 0 8px}
+select,input[type=number],input[type=text]{width:100%;min-width:0;border:1px solid #d6e0eb;border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:11px;padding:10px 13px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#eaf1f8;color:var(--navy)}button.danger{background:#fae7e7;color:#9c3434;padding:5px 9px}
+.fooditem{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eef1f5;padding:9px 0;font-size:13px}
+.fooditem small{display:block;color:var(--muted);margin-top:2px}.fooditem .nut{white-space:nowrap;text-align:right;font-weight:650}
+.empty{color:#8995a5;font-size:13px;padding:8px 0}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.totalbox{background:#f5f8fc;padding:10px;border-radius:12px}.totalbox span{font-size:11px;color:var(--muted)}.totalbox b{display:block;font-size:17px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.search{margin-bottom:8px}
+@media(max-width:430px){.targets{grid-template-columns:repeat(2,1fr)}.addrow{grid-template-columns:minmax(0,1fr) 78px}.addrow button{grid-column:1/-1}.fooditem{font-size:12px}.metric strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><h1>🥗 Mi Nutrición</h1><p>Registra lo que comes y revisa tus metas del día.</p></header>
+<main>
+<div class="datebar"><strong>Mi registro diario</strong><input id="day" type="date"></div>
+<section class="card">
+<h2>🎯 Tus metas diarias</h2>
+<div class="targets" id="metrics"></div>
+</section>
+<div id="meals"></div>
+<section class="card">
+<h2>📊 Resumen del día</h2><div class="totals" id="summary"></div>
+<p class="note" id="remaining"></p>
+</section>
+<section class="card">
+<h2>⚙️ Tus metas</h2>
+<div class="targets">
+<label class="note">Calorías (kcal)<input id="goalKcal" type="number" value="2300"></label>
+<label class="note">Proteína (g)<input id="goalProtein" type="number" value="170"></label>
+<label class="note">Fibra (g)<input id="goalFiber" type="number" value="34"></label>
+<label class="note">Grasas (g)<input id="goalFat" type="number" value="70"></label>
+<label class="note">Carbohidratos (g)<input id="goalCarbs" type="number" value="225"></label>
+</div>
+<p class="note">Las metas son editables. Los valores nutricionales son aproximados por cada 100 g.</p>
+<div class="actions"><button class="secondary" onclick="saveGoals()">Guardar metas</button><button class="secondary" onclick="exportData()">Exportar registros</button></div>
+</section>
+<section class="card">
+<h2>ℹ️ Cómo usarla</h2>
+<p class="note">1. Elige el alimento, indica los gramos y toca “Agregar”.<br>2. Los nutrientes se calculan automáticamente.<br>3. Puedes eliminar alimentos si te equivocaste.<br>4. Los registros se guardan en este dispositivo y navegador.<br><br><b>Pesos:</b> pollo, carnes, pescado, arroz, pasta, frijoles, legumbres y verduras están expresados cocidos cuando así se indica. La avena tiene opción seca y cocida en agua. Para líquidos, registra gramos aproximados (100 g ≈ 100 ml en leche).</p>
+</section>
+</main>
+<script>
+const foods = [{"name": "Avena", "prep": "Seca / sin cocinar", "kcal": 389, "protein": 16.9, "fiber": 10.6, "fat": 6.9, "carbs": 66.3}, {"name": "Avena", "prep": "Cocida en agua", "kcal": 71, "protein": 2.5, "fiber": 1.7, "fat": 1.5, "carbs": 12.0}, {"name": "Arroz blanco", "prep": "Cocido", "kcal": 130, "protein": 2.7, "fiber": 0.4, "fat": 0.3, "carbs": 28.2}, {"name": "Arroz integral", "prep": "Cocido", "kcal": 123, "protein": 2.7, "fiber": 1.8, "fat": 1.0, "carbs": 25.6}, {"name": "Tortilla de maíz", "prep": "Lista para comer", "kcal": 218, "protein": 5.7, "fiber": 6.3, "fat": 2.9, "carbs": 44.6}, {"name": "Pan integral", "prep": "Lista para comer", "kcal": 247, "protein": 13, "fiber": 7, "fat": 4.2, "carbs": 41}, {"name": "Bolillo", "prep": "Sin migajón, aprox.", "kcal": 270, "protein": 9, "fiber": 2, "fat": 3, "carbs": 53}, {"name": "Pasta", "prep": "Cocida", "kcal": 157, "protein": 5.8, "fiber": 1.8, "fat": 0.9, "carbs": 30.9}, {"name": "Papa", "prep": "Cocida, sin piel", "kcal": 87, "protein": 1.9, "fiber": 1.8, "fat": 0.1, "carbs": 20.1}, {"name": "Camote", "prep": "Cocido", "kcal": 76, "protein": 1.4, "fiber": 2.5, "fat": 0.1, "carbs": 17.7}, {"name": "Frijoles bayos", "prep": "Cocidos", "kcal": 127, "protein": 8.7, "fiber": 6.4, "fat": 0.5, "carbs": 22.8}, {"name": "Frijoles negros", "prep": "Cocidos", "kcal": 132, "protein": 8.9, "fiber": 8.7, "fat": 0.5, "carbs": 23.7}, {"name": "Lentejas", "prep": "Cocidas", "kcal": 116, "protein": 9, "fiber": 7.9, "fat": 0.4, "carbs": 20.1}, {"name": "Garbanzos", "prep": "Cocidos", "kcal": 164, "protein": 8.9, "fiber": 7.6, "fat": 2.6, "carbs": 27.4}, {"name": "Pechuga de pollo", "prep": "Cocida, sin piel", "kcal": 165, "protein": 31, "fiber": 0, "fat": 3.6, "carbs": 0}, {"name": "Muslo de pollo", "prep": "Cocido, sin piel", "kcal": 209, "protein": 26, "fiber": 0, "fat": 10.9, "carbs": 0}, {"name": "Carne molida de res magra", "prep": "Cocida", "kcal": 217, "protein": 26.1, "fiber": 0, "fat": 11.8, "carbs": 0}, {"name": "Bistec de res", "prep": "Cocido, magro", "kcal": 206, "protein": 29, "fiber": 0, "fat": 9, "carbs": 0}, {"name": "Lomo de cerdo", "prep": "Cocido", "kcal": 196, "protein": 29, "fiber": 0, "fat": 7, "carbs": 0}, {"name": "Pavo", "prep": "Cocido, sin piel", "kcal": 135, "protein": 29, "fiber": 0, "fat": 1.6, "carbs": 0}, {"name": "Atún en agua", "prep": "Escurrido", "kcal": 116, "protein": 25.5, "fiber": 0, "fat": 0.8, "carbs": 0}, {"name": "Sardinas", "prep": "Enlatadas, escurridas", "kcal": 208, "protein": 24.6, "fiber": 0, "fat": 11.5, "carbs": 0}, {"name": "Tilapia", "prep": "Cocida", "kcal": 128, "protein": 26.2, "fiber": 0, "fat": 2.7, "carbs": 0}, {"name": "Huevo entero", "prep": "Cocido", "kcal": 155, "protein": 12.6, "fiber": 0, "fat": 10.6, "carbs": 1.1}, {"name": "Clara de huevo", "prep": "Cocida", "kcal": 52, "protein": 10.9, "fiber": 0, "fat": 0.2, "carbs": 0.7}, {"name": "Brócoli", "prep": "Cocido", "kcal": 35, "protein": 2.4, "fiber": 3.3, "fat": 0.4, "carbs": 7.2}, {"name": "Zanahoria", "prep": "Cocida", "kcal": 35, "protein": 0.8, "fiber": 3, "fat": 0.2, "carbs": 8.2}, {"name": "Calabacita", "prep": "Cocida", "kcal": 15, "protein": 1.1, "fiber": 1, "fat": 0.4, "carbs": 2.7}, {"name": "Nopales", "prep": "Cocidos", "kcal": 16, "protein": 1.3, "fiber": 2.2, "fat": 0.1, "carbs": 3.3}, {"name": "Espinaca", "prep": "Cocida", "kcal": 23, "protein": 3, "fiber": 2.4, "fat": 0.3, "carbs": 3.8}, {"name": "Jitomate", "prep": "Crudo", "kcal": 18, "protein": 0.9, "fiber": 1.2, "fat": 0.2, "carbs": 3.9}, {"name": "Pepino", "prep": "Crudo, con cáscara", "kcal": 15, "protein": 0.7, "fiber": 0.5, "fat": 0.1, "carbs": 3.6}, {"name": "Lechuga", "prep": "Cruda", "kcal": 15, "protein": 1.4, "fiber": 1.3, "fat": 0.2, "carbs": 2.9}, {"name": "Cebolla", "prep": "Cruda", "kcal": 40, "protein": 1.1, "fiber": 1.7, "fat": 0.1, "carbs": 9.3}, {"name": "Chayote", "prep": "Cocido", "kcal": 24, "protein": 0.6, "fiber": 2.8, "fat": 0.1, "carbs": 5.1}, {"name": "Plátano", "prep": "Crudo, sin cáscara", "kcal": 89, "protein": 1.1, "fiber": 2.6, "fat": 0.3, "carbs": 22.8}, {"name": "Manzana", "prep": "Cruda, con cáscara", "kcal": 52, "protein": 0.3, "fiber": 2.4, "fat": 0.2, "carbs": 13.8}, {"name": "Naranja", "prep": "Cruda, sin cáscara", "kcal": 47, "protein": 0.9, "fiber": 2.4, "fat": 0.1, "carbs": 11.8}, {"name": "Papaya", "prep": "Cruda", "kcal": 43, "protein": 0.5, "fiber": 1.7, "fat": 0.3, "carbs": 10.8}, {"name": "Aguacate", "prep": "Crudo", "kcal": 160, "protein": 2, "fiber": 6.7, "fat": 14.7, "carbs": 8.5}, {"name": "Fresas", "prep": "Crudas", "kcal": 32, "protein": 0.7, "fiber": 2, "fat": 0.3, "carbs": 7.7}, {"name": "Piña", "prep": "Cruda", "kcal": 50, "protein": 0.5, "fiber": 1.4, "fat": 0.1, "carbs": 13.1}, {"name": "Cacahuates", "prep": "Naturales", "kcal": 567, "protein": 25.8, "fiber": 8.5, "fat": 49.2, "carbs": 16.1}, {"name": "Almendras", "prep": "Naturales", "kcal": 579, "protein": 21.2, "fiber": 12.5, "fat": 49.9, "carbs": 21.6}, {"name": "Chía", "prep": "Seca", "kcal": 486, "protein": 16.5, "fiber": 34.4, "fat": 30.7, "carbs": 42.1}, {"name": "Linaza", "prep": "Molida", "kcal": 534, "protein": 18.3, "fiber": 27.3, "fat": 42.2, "carbs": 28.9}, {"name": "Leche entera", "prep": "Líquida", "kcal": 61, "protein": 3.2, "fiber": 0, "fat": 3.3, "carbs": 4.8}, {"name": "Leche semidescremada", "prep": "Líquida", "kcal": 50, "protein": 3.4, "fiber": 0, "fat": 1.9, "carbs": 4.8}, {"name": "Leche descremada", "prep": "Líquida", "kcal": 34, "protein": 3.4, "fiber": 0, "fat": 0.1, "carbs": 5}, {"name": "Yogur griego natural", "prep": "Sin azúcar, bajo en grasa", "kcal": 73, "protein": 10, "fiber": 0, "fat": 2, "carbs": 3.9}, {"name": "Yogur natural", "prep": "Entero, sin azúcar", "kcal": 61, "protein": 3.5, "fiber": 0, "fat": 3.3, "carbs": 4.7}, {"name": "Queso panela", "prep": "", "kcal": 200, "protein": 20, "fiber": 0, "fat": 12, "carbs": 3}, {"name": "Queso Oaxaca", "prep": "", "kcal": 320, "protein": 22, "fiber": 0, "fat": 25, "carbs": 2}, {"name": "Requesón", "prep": "", "kcal": 100, "protein": 11, "fiber": 0, "fat": 4.3, "carbs": 3}, {"name": "Aceite vegetal", "prep": "", "kcal": 884, "protein": 0, "fiber": 0, "fat": 100, "carbs": 0}, {"name": "Mayonesa", "prep": "", "kcal": 680, "protein": 1, "fiber": 0, "fat": 75, "carbs": 1}, {"name": "Azúcar", "prep": "", "kcal": 387, "protein": 0, "fiber": 0, "fat": 0, "carbs": 100}, {"name": "Miel", "prep": "", "kcal": 304, "protein": 0.3, "fiber": 0, "fat": 0, "carbs": 82.4}];
+const keys=['kcal','protein','fiber','fat','carbs'];
+const labels={kcal:'Calorías',protein:'Proteína',fiber:'Fibra',fat:'Grasas',carbs:'Carbohidratos'};
+const units={kcal:'kcal',protein:'g',fiber:'g',fat:'g',carbs:'g'};
+const mealNames=['Desayuno','Comida','Cena'];
+const defaults={kcal:2300,protein:170,fiber:34,fat:70,carbs:225};
+let goals={...defaults}, records={};
+const $=id=>document.getElementById(id);
+function localDate(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function load(){try{records=JSON.parse(localStorage.getItem('nutritionRecords')||'{}');goals={...defaults,...JSON.parse(localStorage.getItem('nutritionGoals')||'{}')}}catch(e){records={};goals={...defaults}}}
+function save(){localStorage.setItem('nutritionRecords',JSON.stringify(records))}
+function dayData(){let d=$('day').value;if(!records[d])records[d]={Desayuno:[],Comida:[],Cena:[]};return records[d]}
+function fmt(n){return (Math.round((n||0)*10)/10).toLocaleString('es-MX')}
+function totalForDay(){let t={kcal:0,protein:0,fiber:0,fat:0,carbs:0};let data=dayData();mealNames.forEach(m=>(data[m]||[]).forEach(x=>keys.forEach(k=>t[k]+=x[k])));return t}
+function render(){
+ let t=totalForDay();
+ $('metrics').innerHTML=keys.map(k=>{let pct=Math.min(100,goals[k]?t[k]/goals[k]*100:0);return `<div class="metric"><div class="top"><span>${labels[k]}</span><span>${fmt(pct)}%</span></div><strong>${fmt(t[k])} <small style="font-size:11px;color:#718096">/ ${fmt(goals[k])} ${units[k]}</small></strong><div class="track"><div class="fill" style="width:${pct}%"></div></div><div class="note" style="margin-top:5px">Restan: ${fmt(Math.max(0,goals[k]-t[k]))} ${units[k]}</div></div>`}).join('');
+ $('summary').innerHTML=keys.map(k=>`<div class="totalbox"><span>${labels[k]}</span><b>${fmt(t[k])} ${units[k]}</b></div>`).join('');
+ $('remaining').textContent=keys.map(k=>`${labels[k]}: ${t[k]>goals[k]?'superaste por '+fmt(t[k]-goals[k]):'faltan '+fmt(goals[k]-t[k])} ${units[k]}`).join(' · ');
+ $('meals').innerHTML=mealNames.map(m=>`<section class="card meal"><div class="mealhead"><h2>${m==='Desayuno'?'🍳':m==='Comida'?'🍲':'🌙'} ${m}</h2><span class="note">${fmt((dayData()[m]||[]).reduce((s,x)=>s+x.kcal,0))} kcal</span></div>
+ <div class="addrow"><select id="food-${m}"><option value="">Selecciona un alimento…</option>${foods.map((f,i)=>`<option value="${i}">${f.name} — ${f.prep}</option>`).join('')}</select><input id="grams-${m}" type="number" min="0" step="1" placeholder="Gramos"><button onclick="addFood('${m}')">Agregar</button></div>
+ <div id="list-${m}">${(dayData()[m]||[]).length?(dayData()[m]||[]).map((x,i)=>`<div class="fooditem"><div><b>${x.name}</b><small>${fmt(x.grams)} g · P ${fmt(x.protein)} · Fibra ${fmt(x.fiber)} · G ${fmt(x.fat)} · C ${fmt(x.carbs)}</small></div><div class="nut">${fmt(x.kcal)} kcal<br><button class="danger" onclick="removeFood('${m}',${i})">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no agregas alimentos.</div>'}</div></section>`).join('');
+}
+function addFood(meal){let idx=parseInt($('food-'+meal).value),grams=parseFloat($('grams-'+meal).value);if(!Number.isInteger(idx)||!foods[idx]||!grams||grams<=0){alert('Selecciona un alimento e indica una cantidad válida en gramos.');return}let f=foods[idx],item={name:f.name+' ('+f.prep+')',grams};keys.forEach(k=>item[k]=f[k]*grams/100);dayData()[meal].push(item);save();render();$('food-'+meal).value='';$('grams-'+meal).value=''}
+function removeFood(meal,i){dayData()[meal].splice(i,1);save();render()}
+function saveGoals(){keys.forEach(k=>{let id='goal'+k.charAt(0).toUpperCase()+k.slice(1);let v=Number($(id).value);if(v>0)goals[k]=v});localStorage.setItem('nutritionGoals',JSON.stringify(goals));render();alert('Metas guardadas.')}
+function exportData(){let blob=new Blob([JSON.stringify({goals,records},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mis-registros-nutricion.json';a.click();URL.revokeObjectURL(a.href)}
+$('day').value=localDate();$('day').addEventListener('change',render);
+load();keys.forEach(k=>{let id='goal'+k.charAt(0).toUpperCase()+k.slice(1);$(id).value=goals[k]});render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

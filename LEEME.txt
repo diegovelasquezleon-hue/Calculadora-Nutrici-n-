@@ -1,24 +1,11 @@
-MI NUTRICION - VERSION 2
+MI NUTRICIÓN — ACTUALIZACIÓN
 
-Contenido:
-- index.html: aplicacion actualizada.
-- manifest.webmanifest: configuracion instalable.
-- sw.js: cache offline actualizado a v2.
-- icon-192.png e icon-512.png: nuevo icono.
+Archivos para GitHub Pages:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-512.png
 
-NOVEDADES:
-- Nuevos alimentos: queso manchego, queso cottage, harina de arroz y jamon de pavo.
-- Apartado Extras y suplementos para capturar nombre, porcion, calorias y proteina (por ejemplo, un scoop).
-- Buscador de alimentos en desayuno, comida y cena.
-- Boton Guardar dia y calendario mensual; los dias guardados aparecen en verde y se pueden abrir para consultar el registro.
-- Nuevo icono de la app.
+Sube los cuatro archivos a la raíz del repositorio, reemplazando los anteriores. Los registros que ya existan en el mismo navegador se conservan porque se mantienen las claves nutritionRecords y nutritionGoals de localStorage. Los alimentos personalizados se guardan en nutritionCustomFoods.
 
-ACTUALIZAR EN GITHUB PAGES:
-1. Descomprime este ZIP.
-2. En el repositorio Calculadora-Nutrici-n-, reemplaza los archivos existentes en la carpeta raiz por los cinco archivos de la app (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png). Puedes conservar este LEEME.txt.
-3. Guarda los cambios en la rama main y espera a que GitHub Pages publique.
-4. Abre la app con internet una vez para que descargue la version nueva. Si sigue mostrando la version anterior, cierra completamente la app y vuelve a abrirla.
-
-Los registros existentes guardados en el mismo navegador/origen se conservan porque se mantiene la misma clave de almacenamiento local. Por precaucion, exporta tus registros desde la app antes de actualizar.
-
-Los valores nutricionales de los cuatro alimentos nuevos son promedios aproximados por 100 g; revisa la etiqueta de tu producto para mayor precision.
+Calendario: solo colorea días que tengan alimentos registrados; verde si las calorías son <= meta y rojo si son > meta.

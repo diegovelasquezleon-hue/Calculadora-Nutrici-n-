@@ -1,11 +1,14 @@
-MI NUTRICIÓN — ACTUALIZACIÓN
+ACTUALIZACION MI NUTRICION
 
-Archivos para GitHub Pages:
-- index.html
-- manifest.webmanifest
-- sw.js
-- icon-512.png
+1. En GitHub, abre el repositorio y selecciona index.html.
+2. Pulsa el lapiz (Edit) o usa Upload files para reemplazarlo.
+3. Sube este index.html a la raiz del repositorio y confirma el Commit changes.
+4. En sw.js, cambia el nombre/identificador de cache de mi-nutricion-v3 a mi-nutricion-v4 (solo si ese es el identificador que aparece actualmente).
+5. Guarda sw.js con Commit changes.
+6. Abre la app y recarga. No borres los datos del navegador ni desinstales la app.
 
-Sube los cuatro archivos a la raíz del repositorio, reemplazando los anteriores. Los registros que ya existan en el mismo navegador se conservan porque se mantienen las claves nutritionRecords y nutritionGoals de localStorage. Los alimentos personalizados se guardan en nutritionCustomFoods.
+Incluye: panel semanal de calorias, graficas semanales de proteina/fibra/grasas/carbohidratos, comidas favoritas, exportar/restaurar respaldo incluyendo peso, y seguimiento de peso con historial y grafica de 30 registros recientes.
 
-Calendario: solo colorea días que tengan alimentos registrados; verde si las calorías son <= meta y rojo si son > meta.
+IMPORTANTE: Los registros actuales de alimentos, metas, alimentos personalizados y favoritos se conservan porque se mantienen las mismas claves de almacenamiento local. Los nuevos registros de peso se guardan por separado y se incluyen en los respaldos exportados.
+
+Actualización: se restauró el buscador de alimentos en Desayuno, Comida y Cena. Escribe el nombre o parte del nombre para filtrar el catálogo.
